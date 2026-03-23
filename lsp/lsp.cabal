@@ -79,7 +79,15 @@ library
     , unliftio              ^>=0.2
     , unliftio-core         ^>=0.2
     , unordered-containers  ^>=0.2
-    , websockets            ^>=0.13
+
+  if flag(websockets)
+    build-depends: websockets ^>=0.13
+    cpp-options: -DHAS_WEBSOCKETS
+
+flag websockets
+  description: Build with websocket transport support (requires network)
+  default:     True
+  manual:      True
 
 executable lsp-demo-reactor-server
   import:             warnings

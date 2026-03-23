@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
@@ -18,10 +19,12 @@ module Language.LSP.Server.Control (
   prependHeader,
   parseHeaders,
 
+#ifdef HAS_WEBSOCKETS
   -- **  Using websockets
   WebsocketConfig (..),
   withWebsocket,
   withWebsocketRunServer,
+#endif
 ) where
 
 import Colog.Core (LogAction (..), Severity (..), WithSeverity (..), (<&))
@@ -49,7 +52,9 @@ import Language.LSP.Protocol.Message
 import Language.LSP.Server.Core
 import Language.LSP.Server.Processing qualified as Processing
 import Language.LSP.VFS
+#ifdef HAS_WEBSOCKETS
 import Network.WebSockets qualified as WS
+#endif
 import Prettyprinter
 import System.IO
 import System.IO.Error (isResourceVanishedError)
@@ -64,7 +69,9 @@ data LspServerLog
   | ServerStopped
   | ParsedMsg T.Text
   | SendMsg TL.Text
+#ifdef HAS_WEBSOCKETS
   | WebsocketLog WebsocketLog
+#endif
   deriving (Show)
 
 instance Pretty LspServerLog where
@@ -89,7 +96,9 @@ instance Pretty LspServerLog where
   pretty Starting = "Server starting"
   pretty (ParsedMsg msg) = "---> " <> pretty msg
   pretty (SendMsg msg) = "<--2-- " <> pretty msg
+#ifdef HAS_WEBSOCKETS
   pretty (WebsocketLog msg) = "Websocket:" <+> pretty msg
+#endif
 
 -- ---------------------------------------------------------------------
 
@@ -269,6 +278,7 @@ parseOne logger clientIn = go
 
 -- ---------------------------------------------------------------------
 
+#ifdef HAS_WEBSOCKETS
 data WebsocketLog
   = WebsocketShutDown
   | WebsocketNewConnection
@@ -381,6 +391,7 @@ withWebsocketRunServer wsConf withLspDefinition ioLogger lspLogger =
           , parseInwards = Attoparsec.takeByteString
           }
         lspDefinition
+#endif
 
 -- ---------------------------------------------------------------------
 
